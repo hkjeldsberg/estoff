@@ -50,18 +50,20 @@ function RotatingModel({ model }: { model: MoleculeModel }) {
 
 export function MoleculeViewer({ model }: { model: MoleculeModel }) {
   return (
-    <div className="relative h-80 w-full overflow-hidden rounded border" style={{ borderColor: "var(--hair)", background: "var(--paper)" }}>
-      <Canvas camera={{ position: [0, 2, 9], fov: 40 }}>
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[5, 8, 5]} intensity={1.1} />
-        <RotatingModel model={model} />
-        <OrbitControls enablePan={false} autoRotate={false} />
-      </Canvas>
-      <div
-        className="pointer-events-none absolute bottom-2 left-3 font-mono text-[11px] uppercase tracking-widest"
-        style={{ color: "var(--ink-soft)" }}
-      >
-        {model.label}
+    <div className="exhibitc">
+      <div className="relative h-72 w-full overflow-hidden" style={{ background: "var(--paper-card)" }}>
+        <Canvas camera={{ position: [0, 2, 9], fov: 40 }}>
+          <ambientLight intensity={0.7} />
+          <directionalLight position={[5, 8, 5]} intensity={1.1} />
+          <RotatingModel model={model} />
+          <OrbitControls enablePan={false} autoRotate={false} />
+        </Canvas>
+        <div
+          className="pointer-events-none absolute bottom-2 left-3 text-[11px] uppercase tracking-widest"
+          style={{ opacity: 0.7 }}
+        >
+          {model.label}
+        </div>
       </div>
     </div>
   );

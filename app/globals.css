@@ -1,68 +1,386 @@
 @import "tailwindcss";
 
 :root {
-  --plasma: #eaeef1;
-  --paper: #f5f7f8;
-  --ink: #141e27;
-  --ink-soft: #4a5762;
-  --hair: #cdd5da;
+  --paper: #e8dcc2;
+  --paper-card: #f0e6cf;
+  --paper-tab: #dcc9a0;
+  --ink: #2b2416;
+  --link: #6b2b20;
 
-  --risk-green: #0e6e62;
-  --risk-green-tint: #ddedea;
-  --risk-yellow: #b87514;
-  --risk-yellow-tint: #f5ead6;
-  --risk-red: #9a2a3c;
-  --risk-red-tint: #f3e2e4;
+  --verdict-green: #3d6b3d;
+  --verdict-yellow: #8a6a1f;
+  --verdict-red: #8a2c1f;
 
-  --background: var(--plasma);
+  --background: var(--paper);
   --foreground: var(--ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-plasma: var(--plasma);
   --color-paper: var(--paper);
+  --color-paper-card: var(--paper-card);
+  --color-paper-tab: var(--paper-tab);
   --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-hair: var(--hair);
+  --color-link: var(--link);
+  --color-verdict-green: var(--verdict-green);
+  --color-verdict-yellow: var(--verdict-yellow);
+  --color-verdict-red: var(--verdict-red);
 
-  --color-risk-green: var(--risk-green);
-  --color-risk-green-tint: var(--risk-green-tint);
-  --color-risk-yellow: var(--risk-yellow);
-  --color-risk-yellow-tint: var(--risk-yellow-tint);
-  --color-risk-red: var(--risk-red);
-  --color-risk-red-tint: var(--risk-red-tint);
-
-  --font-serif: var(--font-fraunces);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-plex-mono);
+  --font-serif: var(--font-source-serif);
+  --font-typewriter: var(--font-special-elite);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --plasma: #141a1f;
-    --paper: #1a2128;
-    --ink: #eaeef1;
-    --ink-soft: #a3aeb6;
-    --hair: #333d45;
+    --paper: #1c1710;
+    --paper-card: #241d13;
+    --paper-tab: #332816;
+    --ink: #e8dcc2;
+    --link: #d99c8c;
   }
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), sans-serif;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-typewriter), monospace;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+a:hover {
+  opacity: 0.65;
+}
+
+/* ---------- Top navigation & tabs ---------- */
+.topnav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 40px;
+  border-bottom: 3px double var(--ink);
+  background: var(--paper);
+}
+.wordmark {
+  font-family: var(--font-serif), serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.03em;
+}
+.archiveinfo {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.pagelink {
+  font-size: 13px;
+  font-weight: 700;
+  margin-left: 24px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 18px 40px 0;
+  flex-wrap: wrap;
+}
+.tab {
+  background: var(--paper-tab);
+  border: 1px solid var(--ink);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tab.active {
+  background: var(--paper-card);
+}
+
+/* ---------- Search ---------- */
+.searchwrap {
+  padding: 0 40px 24px;
+  margin-top: -1px;
+}
+.searchbox {
+  border: 1px solid var(--ink);
+  background: var(--paper-card);
+  padding: 14px 18px;
+  font-size: 15px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.searchbox input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* ---------- Case grid & cards ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 0 40px;
+}
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
   }
+}
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+.card {
+  background: var(--paper-card);
+  border: 1px solid var(--ink);
+  padding: 16px;
+  position: relative;
+  display: block;
+}
+.folder-tab {
+  position: absolute;
+  top: -11px;
+  left: 16px;
+  background: var(--paper-tab);
+  border: 1px solid var(--ink);
+  border-bottom: none;
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.casenum {
+  font-size: 11px;
+  opacity: 0.6;
+  margin-top: 8px;
+}
+.cardname {
+  font-family: var(--font-serif), serif;
+  font-weight: 700;
+  font-size: 19px;
+  margin-top: 6px;
+}
+
+/* ---------- Verdict stamps ---------- */
+.stamp-sm {
+  display: inline-block;
+  margin-top: 12px;
+  border: 2px double;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  transform: rotate(-6deg);
+  letter-spacing: 0.03em;
+}
+.g {
+  color: var(--verdict-green);
+  border-color: var(--verdict-green);
+}
+.y {
+  color: var(--verdict-yellow);
+  border-color: var(--verdict-yellow);
+}
+.r {
+  color: var(--verdict-red);
+  border-color: var(--verdict-red);
+}
+
+.stamp-lg {
+  border: 4px double var(--verdict-green);
+  color: var(--verdict-green);
+  border-radius: 50%;
+  width: 190px;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 700;
+  transform: rotate(-9deg);
+  letter-spacing: 0.02em;
+}
+.stamp-lg.y {
+  border-color: var(--verdict-yellow);
+  color: var(--verdict-yellow);
+}
+.stamp-lg.r {
+  border-color: var(--verdict-red);
+  color: var(--verdict-red);
+}
+
+/* ---------- Case file page ---------- */
+.breadcrumb {
+  padding: 22px 40px 0;
+  font-size: 12px;
+  opacity: 0.65;
+}
+.casehead {
+  padding: 12px 40px 0;
+}
+.docketno {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+.casetitle {
+  font-family: var(--font-serif), serif;
+  font-size: 40px;
+  font-weight: 700;
+  margin: 10px 0 14px;
+  line-height: 1.15;
+}
+.caseq {
+  font-size: 16px;
+  max-width: 760px;
+  opacity: 0.85;
+}
+.verdictwrap {
+  padding: 30px 40px 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.section {
+  padding: 36px 40px 0;
+}
+.sectitle {
+  font-family: var(--font-serif), serif;
+  font-size: 22px;
+  font-weight: 700;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+}
+
+/* ---------- Exhibits ---------- */
+.exhibits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+@media (max-width: 700px) {
+  .exhibits {
+    grid-template-columns: 1fr;
+  }
+}
+.exhibit {
+  border: 1px solid var(--ink);
+  background: var(--paper-card);
+  padding: 16px;
+}
+.exhibit .tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--ink);
+  display: inline-block;
+  padding: 2px 8px;
+  margin-bottom: 10px;
+}
+.exhibit h4 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif), serif;
+  font-size: 17px;
+}
+.exhibit p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- Testimonies ---------- */
+.testimonies {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.testimony {
+  border-left: 3px solid var(--ink);
+  padding: 6px 0 6px 18px;
+  font-size: 14.5px;
+  font-style: italic;
+}
+.testimony b {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+  opacity: 0.7;
+}
+
+/* ---------- Ledger ---------- */
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ledger th,
+.ledger td {
+  border: 1px solid var(--ink);
+  padding: 12px 14px;
+  text-align: left;
+}
+.ledger th {
+  background: var(--paper-tab);
+}
+.ledger .big {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--verdict-red);
+}
+
+/* ---------- Chemical structure exhibit ---------- */
+.exhibitc {
+  border: 2px dashed var(--ink);
+  background: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--paper) 85%, black 5%) 0 12px,
+    var(--paper-card) 12px 24px
+  );
+  padding: 12px;
+}
+
+/* ---------- References ---------- */
+.refs {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.refs li {
+  border-bottom: 1px dotted var(--ink);
+  padding-bottom: 8px;
+}
+
+.sig {
+  padding: 40px 40px 0;
+  text-align: right;
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: 15px;
+}
+
+footer.archive-footer {
+  padding: 40px;
+  text-align: center;
+  font-size: 11px;
+  opacity: 0.55;
+  border-top: 1px solid var(--ink);
+  margin-top: 40px;
 }

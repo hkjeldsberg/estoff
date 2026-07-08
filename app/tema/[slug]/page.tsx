@@ -2,17 +2,15 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTopicDetail } from "@/lib/queries";
 import { getMoleculeModel } from "@/lib/molecules";
-import { RiskGauge } from "@/components/RiskGauge";
+import { VerdictStampLarge } from "@/components/VerdictStamp";
 import { BreakdownSection } from "@/components/BreakdownSection";
-import { TwoWayFlow } from "@/components/TwoWayFlow";
+import { Testimonies } from "@/components/Testimonies";
 import { MoleculeViewer } from "@/components/MoleculeViewer";
 import { ThresholdCalculator } from "@/components/ThresholdCalculator";
 import { ReferencesList } from "@/components/ReferencesList";
 
 // Data comes from Supabase at request time; no point prerendering statically.
 export const dynamic = "force-dynamic";
-
-const TWO_WAY_FLOW_SLUGS = new Set(["ldl-hdl-kolesterol"]);
 
 export default async function TopicPage({
   params,
@@ -25,78 +23,70 @@ export default async function TopicPage({
 
   const { topic, breakdown, thresholds, references } = detail;
   const molecule = getMoleculeModel(slug);
-  const useTwoWayFlow = TWO_WAY_FLOW_SLUGS.has(slug) && breakdown.length >= 2;
+  const caseName = topic.name.replace(/\s*\(.*\)\s*$/, "");
+  const adi = thresholds[0]?.adi_value;
 
   return (
-    <div className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
-      <Link
-        href="/"
-        className="font-mono text-xs uppercase tracking-widest"
-        style={{ color: "var(--ink-soft)" }}
-      >
-        &larr; Alle temaer
-      </Link>
+    <div className="flex-1 pb-10">
+      <div className="topnav">
+        <span className="wordmark">ESTOFF — SAKSREGISTER</span>
+        <span className="archiveinfo">
+          Arkiv nr. 2026-0714 · <Link href="/" className="pagelink" style={{ marginLeft: 0 }}>Forside</Link>
+        </span>
+      </div>
 
-      <header className="mt-6 border-b pb-8" style={{ borderColor: "var(--hair)" }}>
-        <div className="font-mono text-xs uppercase tracking-widest" style={{ color: "var(--ink-soft)" }}>
-          {topic.category}
-          {topic.e_number ? ` · ${topic.e_number}` : ""}
-        </div>
-        <h1 className="mt-3 font-serif text-4xl font-black leading-[0.98] sm:text-5xl">
-          {topic.name}
-        </h1>
-        <p className="mt-4 max-w-xl text-base" style={{ color: "var(--ink-soft)" }}>
-          {topic.short_description}
-        </p>
-      </header>
+      <div className="breadcrumb">
+        <Link href="/">Arkiv</Link> / {topic.category} / Sak nr. {topic.e_number ?? "—"}
+      </div>
 
-      <section className="border-b py-10" style={{ borderColor: "var(--hair)" }}>
-        <SectionHeading n="01" title="Risikoindikator" />
-        <RiskGauge rating={topic.safety_rating} rationale={topic.safety_rationale_short} />
-      </section>
+      <div className="casehead">
+        <div className="docketno">SAK NR. {topic.e_number ?? "—"} — INNLEVERT 2026</div>
+        <div className="casetitle">Den norske stat mot {caseName}</div>
+        <div className="caseq">{topic.safety_rationale_short}</div>
+      </div>
 
-      {molecule && (
-        <section className="border-b py-10" style={{ borderColor: "var(--hair)" }}>
-          <SectionHeading n="02" title="Molekylet" />
-          <MoleculeViewer model={molecule} />
-        </section>
-      )}
+      <div className="verdictwrap">
+        <VerdictStampLarge rating={topic.safety_rating} subtitle={adi ? `innenfor ADI ${adi}` : undefined} />
+      </div>
 
       {breakdown.length > 0 && (
-        <section className="border-b py-10" style={{ borderColor: "var(--hair)" }}>
-          <SectionHeading n="03" title="Biologisk nedbrytning" />
-          {useTwoWayFlow ? (
-            <TwoWayFlow lanes={breakdown} poleLeft="Lever" poleRight="Vev og arterier" />
-          ) : (
-            <BreakdownSection components={breakdown} />
-          )}
-        </section>
+        <div className="section">
+          <div className="sectitle">Bevisføring: Nedbrytning i kroppen</div>
+          <BreakdownSection components={breakdown} />
+        </div>
+      )}
+
+      {breakdown.some((c) => c.natural_sources_comparison) && (
+        <div className="section">
+          <div className="sectitle">Vitneforklaringer: Alternative kilder</div>
+          <Testimonies components={breakdown} />
+        </div>
       )}
 
       {thresholds.length > 0 && (
-        <section className="border-b py-10" style={{ borderColor: "var(--hair)" }}>
-          <SectionHeading n="04" title="Den kritiske grensen" />
+        <div className="section">
+          <div className="sectitle">Bevis: Den kritiske grense</div>
           <ThresholdCalculator thresholds={thresholds} />
-        </section>
+        </div>
+      )}
+
+      {molecule && (
+        <div className="section">
+          <div className="sectitle">Exhibit: Kjemisk struktur</div>
+          <MoleculeViewer model={molecule} />
+        </div>
       )}
 
       {references.length > 0 && (
-        <section className="py-10">
-          <SectionHeading n="05" title="Referanser" />
+        <div className="section">
+          <div className="sectitle">Rettskilder</div>
           <ReferencesList references={references} />
-        </section>
+        </div>
       )}
-    </div>
-  );
-}
 
-function SectionHeading({ n, title }: { n: string; title: string }) {
-  return (
-    <div className="mb-6 flex items-baseline gap-3">
-      <span className="font-mono text-xs" style={{ color: "var(--ink-soft)" }}>
-        {n}
-      </span>
-      <h2 className="font-serif text-2xl font-semibold">{title}</h2>
+      <div className="sig">— Rettens kjennelse, Estoff Tingrett</div>
+
+      <footer className="archive-footer">Estoff Rettsredaksjon © 2026</footer>
     </div>
   );
 }
