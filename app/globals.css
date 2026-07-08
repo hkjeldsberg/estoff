@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --plasma: #eaeef1;
+  --paper: #f5f7f8;
+  --ink: #141e27;
+  --ink-soft: #4a5762;
+  --hair: #cdd5da;
+
+  --risk-green: #0e6e62;
+  --risk-green-tint: #ddedea;
+  --risk-yellow: #b87514;
+  --risk-yellow-tint: #f5ead6;
+  --risk-red: #9a2a3c;
+  --risk-red-tint: #f3e2e4;
+
+  --background: var(--plasma);
+  --foreground: var(--ink);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-plasma: var(--plasma);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-hair: var(--hair);
+
+  --color-risk-green: var(--risk-green);
+  --color-risk-green-tint: var(--risk-green-tint);
+  --color-risk-yellow: var(--risk-yellow);
+  --color-risk-yellow-tint: var(--risk-yellow-tint);
+  --color-risk-red: var(--risk-red);
+  --color-risk-red-tint: var(--risk-red-tint);
+
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-plex-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --plasma: #141a1f;
+    --paper: #1a2128;
+    --ink: #eaeef1;
+    --ink-soft: #a3aeb6;
+    --hair: #333d45;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

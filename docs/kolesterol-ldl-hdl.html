@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LDL og HDL: to retninger i blodet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plasma:#EAEEF1;
+    --paper:#F5F7F8;
+    --ink:#141E27;
+    --ink-soft:#4A5762;
+    --ldl:#9A2A3C;
+    --ldl-tint:#F3E2E4;
+    --hdl:#0E6E62;
+    --hdl-tint:#DDEDEA;
+    --amber:#B87514;
+    --amber-tint:#F5EAD6;
+    --hair:#CDD5DA;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--plasma);
+    color:var(--ink);
+    font-family:"Inter",sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:940px;margin:0 auto;padding:0 20px}
+  .mono{font-family:"IBM Plex Mono",monospace;letter-spacing:.02em}
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;
+    text-transform:uppercase;
+    letter-spacing:.22em;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- HERO ---------- */
+  header{
+    padding:72px 0 48px;
+    border-bottom:1px solid var(--hair);
+  }
+  header .eyebrow{margin-bottom:22px}
+  h1{
+    font-family:"Fraunces",serif;
+    font-weight:900;
+    font-size:clamp(38px,7vw,74px);
+    line-height:.98;
+    letter-spacing:-.015em;
+  }
+  h1 .a{color:var(--ldl)}
+  h1 .b{color:var(--hdl)}
+  .lede{
+    margin-top:26px;
+    max-width:640px;
+    font-size:clamp(16px,2.1vw,19px);
+    color:var(--ink-soft);
+  }
+  .lede strong{color:var(--ink);font-weight:600}
+
+  /* myth ribbon */
+  .myth{
+    margin-top:30px;
+    display:flex;
+    gap:16px;
+    align-items:flex-start;
+    background:var(--paper);
+    border:1px solid var(--hair);
+    border-left:4px solid var(--amber);
+    padding:18px 20px;
+    max-width:660px;
+  }
+  .myth .tag{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--amber);
+    white-space:nowrap;
+    padding-top:2px;
+  }
+  .myth p{font-size:15px}
+  .myth strong{font-weight:600}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:56px 0;border-bottom:1px solid var(--hair)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:30px}
+  .sec-num{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:13px;color:var(--ink-soft);
+  }
+  h2{
+    font-family:"Fraunces",serif;
+    font-weight:600;
+    font-size:clamp(24px,3.6vw,34px);
+    letter-spacing:-.01em;
+    line-height:1.05;
+  }
+
+  /* ---------- SIGNATURE: two directions ---------- */
+  .stream{
+    position:relative;
+    border:1px solid var(--hair);
+    background:var(--paper);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .poles{display:flex;justify-content:space-between;
+    font-family:"IBM Plex Mono",monospace;font-size:12px;
+    letter-spacing:.06em;color:var(--ink);padding:16px 22px;
+    background:linear-gradient(90deg,#E5EBEE,transparent 30%,transparent 70%,#E5EBEE);
+    border-bottom:1px dashed var(--hair);text-transform:uppercase;}
+  .lane{position:relative;padding:22px 22px}
+  .lane + .lane{border-top:1px dashed var(--hair)}
+  .lane-label{
+    display:inline-flex;align-items:center;gap:9px;
+    font-family:"IBM Plex Mono",monospace;font-size:12px;
+    letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;
+  }
+  .dot{width:11px;height:11px;border-radius:50%}
+  .ldl .dot{background:var(--ldl)} .hdl .dot{background:var(--hdl)}
+  .ldl .lane-label{color:var(--ldl)} .hdl .lane-label{color:var(--hdl)}
+  .track{position:relative;height:56px;border-radius:28px;
+    display:flex;align-items:center;padding:0 8px;overflow:hidden}
+  .ldl .track{background:var(--ldl-tint)}
+  .hdl .track{background:var(--hdl-tint);flex-direction:row-reverse}
+  .flow{position:absolute;top:0;bottom:0;width:200%;opacity:.5;
+    background-image:repeating-linear-gradient(90deg,transparent 0 26px,currentColor 26px 30px);}
+  .ldl .flow{color:var(--ldl);animation:drift 3.2s linear infinite}
+  .hdl .flow{color:var(--hdl);animation:driftR 3.2s linear infinite}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-30px)}}
+  @keyframes driftR{from{transform:translateX(0)}to{transform:translateX(30px)}}
+  .pill{position:relative;z-index:2;background:#fff;border:1px solid currentColor;
+    font-family:"IBM Plex Mono",monospace;font-size:12px;padding:6px 12px;border-radius:20px;
+    display:inline-flex;gap:8px;align-items:center}
+  .ldl .pill{color:var(--ldl)} .hdl .pill{color:var(--hdl)}
+  .arrowword{position:relative;z-index:2;margin:0 auto;font-family:"IBM Plex Mono",monospace;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .lane p.role{margin-top:14px;font-size:15px;color:var(--ink-soft);max-width:640px}
+  .lane p.role b{color:var(--ink);font-weight:600}
+
+  /* ---------- CARDS (breakdown) ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{background:var(--paper);border:1px solid var(--hair);border-radius:4px;padding:24px}
+  .card.ldl{border-top:3px solid var(--ldl)}
+  .card.hdl{border-top:3px solid var(--hdl)}
+  .card h3{font-family:"Fraunces",serif;font-weight:600;font-size:21px;margin-bottom:4px}
+  .card .sub{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-soft);margin-bottom:18px}
+  .card.ldl h3{color:var(--ldl)} .card.hdl h3{color:var(--hdl)}
+  ol.steps{list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:0 0 16px 40px;font-size:14.5px;color:var(--ink-soft)}
+  ol.steps li:last-child{padding-bottom:0}
+  ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:0;
+    font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600}
+  .card.ldl ol.steps li::before{color:var(--ldl)}
+  .card.hdl ol.steps li::before{color:var(--hdl)}
+  ol.steps li:not(:last-child)::after{content:"";position:absolute;left:9px;top:20px;bottom:2px;
+    width:1px;background:var(--hair)}
+  ol.steps b{color:var(--ink);font-weight:600}
+
+  /* ---------- FOOD -> effect ---------- */
+  .intro-line{max-width:660px;font-size:16px;color:var(--ink-soft);margin-bottom:28px}
+  .intro-line b{color:var(--ink);font-weight:600}
+  .foodrow{display:grid;grid-template-columns:180px 1fr;gap:18px;
+    padding:18px 0;border-top:1px solid var(--hair);align-items:start}
+  .foodrow:last-child{border-bottom:1px solid var(--hair)}
+  .food-name{font-family:"Fraunces",serif;font-size:18px;font-weight:600}
+  .food-src{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-soft);margin-top:3px}
+  .food-body{font-size:14.5px;color:var(--ink-soft)}
+  .food-body b{color:var(--ink);font-weight:600}
+  .chips{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-family:"IBM Plex Mono",monospace;font-size:11px;padding:4px 10px;border-radius:3px;
+    display:inline-flex;gap:6px;align-items:center;border:1px solid transparent}
+  .chip.up-ldl{background:var(--ldl-tint);color:var(--ldl);border-color:#E4C4C8}
+  .chip.dn-ldl{background:var(--hdl-tint);color:var(--hdl);border-color:#C4DED8}
+  .chip.up-hdl{background:var(--hdl-tint);color:var(--hdl);border-color:#C4DED8}
+  .chip.dn-hdl{background:var(--ldl-tint);color:var(--ldl);border-color:#E4C4C8}
+  .chip.neutral{background:#E8ECEE;color:var(--ink-soft);border-color:var(--hair)}
+
+  /* ---------- RECOMMENDATIONS ---------- */
+  .recs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rec{background:var(--paper);border:1px solid var(--hair);border-radius:4px;padding:20px 22px;
+    display:flex;gap:16px;align-items:flex-start}
+  .rec .k{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--hdl);
+    border:1px solid var(--hdl);border-radius:50%;width:34px;height:34px;flex:0 0 34px;
+    display:flex;align-items:center;justify-content:center}
+  .rec h4{font-family:"Fraunces",serif;font-size:17px;font-weight:600;margin-bottom:4px}
+  .rec p{font-size:14px;color:var(--ink-soft)}
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:40px 0 64px}
+  .disc{background:var(--paper);border:1px solid var(--hair);border-left:4px solid var(--ink-soft);
+    padding:18px 20px;font-size:13.5px;color:var(--ink-soft);max-width:720px}
+  .disc b{color:var(--ink);font-weight:600}
+  .credit{margin-top:22px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-soft);
+    letter-spacing:.04em}
+
+  @media (max-width:680px){
+    .grid2,.recs{grid-template-columns:1fr}
+    .foodrow{grid-template-columns:1fr;gap:8px}
+    header{padding:52px 0 38px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .flow{animation:none!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Lipoproteiner · transport av kolesterol</div>
+    <h1>To retninger<br>i blodet:<br><span class="a">LDL</span> ut, <span class="b">HDL</span> hjem</h1>
+    <p class="lede">Kolesterol er fettløselig, men blodet er vannbasert. Derfor pakkes det inn i <strong>lipoproteiner</strong>, små transportpartikler med et fett-innhold og et protein-skall. LDL og HDL er ikke to typer kolesterol, men to transportpartikler som frakter det samme kolesterolet i <strong>motsatt retning</strong>.</p>
+
+    <div class="myth">
+      <span class="tag">Viktig</span>
+      <p><strong>Vi spiser verken LDL eller HDL.</strong> Ingen matvare inneholder disse partiklene. Kroppen bygger dem selv i lever og tarm. Maten styrer bare <strong>hvor mye</strong> LDL leveren produserer og <strong>hvor raskt</strong> den ryddes ut av blodet.</p>
+    </div>
+  </div>
+</header>
+
+<!-- SIGNATURE -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Samme last, motsatt vei</h2></div>
+    <div class="stream">
+      <div class="poles"><span>Lever</span><span>Vev &amp; arterier</span></div>
+
+      <div class="lane ldl">
+        <div class="lane-label"><span class="dot"></span>LDL · forlengs transport</div>
+        <div class="track">
+          <div class="flow"></div>
+          <span class="pill">Lever</span>
+          <span class="arrowword">leverer kolesterol ut &raquo;</span>
+          <span class="pill">Vev</span>
+        </div>
+        <p class="role">Frakter kolesterol <b>fra leveren ut til cellene</b>. Blir det for mye, kan LDL trenge inn i og oksideres i åreveggen, der det starter <b>plakk og åreforkalkning</b>. Derav «det farlige».</p>
+      </div>
+
+      <div class="lane hdl">
+        <div class="lane-label"><span class="dot"></span>HDL · omvendt transport</div>
+        <div class="track">
+          <div class="flow"></div>
+          <span class="pill">Lever</span>
+          <span class="arrowword">&laquo; henter overskudd hjem</span>
+          <span class="pill">Vev</span>
+        </div>
+        <p class="role">Samler opp <b>overskuddskolesterol fra cellene og åreveggen</b> og frakter det tilbake til leveren for utskillelse. Dette kalles omvendt kolesteroltransport. Derav «det gunstige».</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BREAKDOWN -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Hvordan de bygges og brytes ned</h2></div>
+    <div class="grid2">
+
+      <div class="card ldl">
+        <h3>LDL-veien</h3>
+        <div class="sub">produksjon &rarr; opptak &rarr; risiko</div>
+        <ol class="steps">
+          <li>Leveren skiller ut <b>VLDL</b>, en fettrik partikkel full av triglyserider.</li>
+          <li>Underveis avgis triglyserider til vevet. VLDL krymper via <b>IDL</b> og ender som kolesteroltung <b>LDL</b>.</li>
+          <li>Cellene fanger LDL med <b>LDL-reseptorer</b>, mest i leveren. Flere reseptorer betyr raskere opprydding.</li>
+          <li>Oksidert LDL i åreveggen slukes av <b>makrofager</b> som blir til <b>skumceller</b>, byggesteinen i plakk.</li>
+        </ol>
+      </div>
+
+      <div class="card hdl">
+        <h3>HDL-veien</h3>
+        <div class="sub">tomt skall &rarr; oppsamling &rarr; retur</div>
+        <ol class="steps">
+          <li>Lever og tarm lager et nesten tomt skall av <b>apoA-1</b>.</li>
+          <li>Skallet trekker kolesterol ut av celler via <b>ABCA1</b>, og enzymet <b>LCAT</b> pakker det inn i kjernen.</li>
+          <li>Fullt HDL leverer til leveren via <b>SR-B1</b>, eller bytter last med LDL/VLDL via <b>CETP</b>.</li>
+          <li>I leveren omdannes kolesterolet til <b>gallesyrer</b> og skilles ut i tarmen.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOD -> EFFECT -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Hva maten faktisk gjør</h2></div>
+    <p class="intro-line">Kostkolesterol fra maten tas opp i tarmen og pakkes først i <b>kylomikroner</b>, ikke i LDL eller HDL. Den store effekten kommer indirekte: fettkvalitet og fiber styrer hvor mange <b>LDL-reseptorer</b> leveren lager og hvor mye <b>galle</b> den må produsere.</p>
+
+    <div class="foodrow">
+      <div><div class="food-name">Mettet fett</div><div class="food-src">smør, fett kjøtt, kokosolje</div></div>
+      <div class="food-body">Demper leverens LDL-reseptorer, så mindre LDL fjernes fra blodet. <b>Netto opp for LDL.</b>
+        <div class="chips"><span class="chip up-ldl">&uarr; LDL</span></div></div>
+    </div>
+
+    <div class="foodrow">
+      <div><div class="food-name">Transfett</div><div class="food-src">delvis herdet fett, en del stekefett</div></div>
+      <div class="food-body">Den eneste komponenten som drar begge veier feil vei samtidig: opp for LDL, ned for HDL. <b>Bør elimineres.</b>
+        <div class="chips"><span class="chip up-ldl">&uarr; LDL</span><span class="chip dn-hdl">&darr; HDL</span></div></div>
+    </div>
+
+    <div class="foodrow">
+      <div><div class="food-name">Umettet fett</div><div class="food-src">olivenolje, nøtter, avokado, rapsolje</div></div>
+      <div class="food-body">Erstatter mettet fett og gir leveren flere LDL-reseptorer. Særlig <b>omega-3</b> fra fet fisk demper triglyserider.
+        <div class="chips"><span class="chip dn-ldl">&darr; LDL</span><span class="chip up-hdl">HDL stabil/&uarr;</span></div></div>
+    </div>
+
+    <div class="foodrow">
+      <div><div class="food-name">Løselig kostfiber</div><div class="food-src">havre, bønner, linser, psyllium</div></div>
+      <div class="food-body">Binder gallesyrer i tarmen. Leveren må lage ny galle av kolesterol og <b>trekker LDL ut av blodet</b> for å klare det.
+        <div class="chips"><span class="chip dn-ldl">&darr; LDL</span></div></div>
+    </div>
+
+    <div class="foodrow">
+      <div><div class="food-name">Kostkolesterol</div><div class="food-src">egg, reker, innmat</div></div>
+      <div class="food-body">Mindre effekt enn tidligere antatt for de fleste. Kroppen nedjusterer egen produksjon når inntaket øker. <b>Beskjeden effekt.</b>
+        <div class="chips"><span class="chip neutral">~ liten effekt</span></div></div>
+    </div>
+
+    <div class="foodrow">
+      <div><div class="food-name">Plantesteroler</div><div class="food-src">berikede meieriprodukter, planteoljer</div></div>
+      <div class="food-body">Konkurrerer med kolesterol om opptaket i tarmen og blokkerer noe av det. <b>Senker LDL.</b>
+        <div class="chips"><span class="chip dn-ldl">&darr; LDL</span></div></div>
+    </div>
+
+    <div class="foodrow">
+      <div><div class="food-name">Raske karbohydrater</div><div class="food-src">sukker, hvitt mel, brus</div></div>
+      <div class="food-body">Mye raskt sukker øker triglyserider og trekker ofte <b>HDL ned</b>. Rammer profilen fra en annen kant enn fettet.
+        <div class="chips"><span class="chip dn-hdl">&darr; HDL</span><span class="chip up-ldl">&uarr; triglyserider</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- RECOMMENDATIONS -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Anbefalinger</h2></div>
+    <div class="recs">
+      <div class="rec"><div class="k">1</div><div><h4>Bytt ut, ikke bare kutt</h4><p>Erstatt mettet fett med umettet, olivenolje for smør, nøtter for chips. Selve byttet flytter LDL mer enn å bare fjerne fett.</p></div></div>
+      <div class="rec"><div class="k">2</div><div><h4>Fjern transfett</h4><p>Se etter «delvis herdet» fett. Det er den eneste komponenten som skader både LDL og HDL samtidig.</p></div></div>
+      <div class="rec"><div class="k">3</div><div><h4>Løselig fiber daglig</h4><p>Havre, bønner, linser og psyllium. Sikter mot rundt 5 til 10 g løselig fiber for målbar LDL-effekt.</p></div></div>
+      <div class="rec"><div class="k">4</div><div><h4>Fet fisk to ganger i uken</h4><p>Laks, makrell og sild gir omega-3 som demper triglyserider og støtter profilen.</p></div></div>
+      <div class="rec"><div class="k">5</div><div><h4>Beveg deg</h4><p>Regelmessig utholdenhets- og styrketrening er noe av det mest effektive for å heve HDL og senke triglyserider.</p></div></div>
+      <div class="rec"><div class="k">6</div><div><h4>Demp raske karbohydrater</h4><p>Mindre sukker og hvitt mel holder triglyseridene nede og hindrer at HDL faller.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="disc"><b>Merk:</b> Dette er en generell, forenklet forklaring av lipidmetabolisme til bruk for læring. Individuelle blodverdier, arvelige tilstander som familiær hyperkolesterolemi og eventuell behandling bør vurderes av lege. Tallene på fibermengde er retningsgivende, ikke en resept.</div>
+    <div class="credit">LDL &rarr; forlengs transport · HDL &rarr; omvendt transport · maten styrer produksjon og opprydding</div>
+  </div>
+</footer>
+
+</body>
+</html>
