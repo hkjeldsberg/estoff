@@ -15,9 +15,9 @@ const specialElite = Special_Elite({
 });
 
 export const metadata: Metadata = {
-  title: "estoff — saksregister",
+  title: "estoff — kunnskap om mat og tilsetningsstoffer",
   description:
-    "Kontroversielle tilsetningsstoffer og matdebatter ført for retten: bevis, vitneforklaringer og dom, basert på biologisk nedbrytning og norske referansemengder.",
+    "Faktabasert oversikt over omdiskuterte tilsetningsstoffer og matspørsmål: biologisk nedbrytning, hvor stoffene ellers finnes, hvor mye som skal til, og referanser til forskning.",
 };
 
 export default function RootLayout({

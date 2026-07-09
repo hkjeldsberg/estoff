@@ -7,6 +7,7 @@ export interface Topic {
   e_number: string | null;
   category: string;
   short_description: string;
+  main_takeaway: string | null;
   safety_rating: SafetyRating;
   safety_rationale_short: string;
   chemical_formula: string | null;

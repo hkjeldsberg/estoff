@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTopicDetail } from "@/lib/queries";
 import { getMoleculeModel } from "@/lib/molecules";
-import { VerdictStampLarge } from "@/components/VerdictStamp";
+import { RiskBadgeLarge } from "@/components/RiskBadge";
 import { BreakdownSection } from "@/components/BreakdownSection";
 import { Testimonies } from "@/components/Testimonies";
 import { MoleculeViewer } from "@/components/MoleculeViewer";
@@ -23,70 +23,89 @@ export default async function TopicPage({
 
   const { topic, breakdown, thresholds, references } = detail;
   const molecule = getMoleculeModel(slug);
-  const caseName = topic.name.replace(/\s*\(.*\)\s*$/, "");
   const adi = thresholds[0]?.adi_value;
 
   return (
     <div className="flex-1 pb-10">
       <div className="topnav">
-        <span className="wordmark">ESTOFF — SAKSREGISTER</span>
+        <span className="wordmark">ESTOFF — STOFFOVERSIKT</span>
         <span className="archiveinfo">
-          Arkiv nr. 2026-0714 · <Link href="/" className="pagelink" style={{ marginLeft: 0 }}>Forside</Link>
+          <Link href="/" className="pagelink" style={{ marginLeft: 0 }}>Forside</Link>
         </span>
       </div>
 
       <div className="breadcrumb">
-        <Link href="/">Arkiv</Link> / {topic.category} / Sak nr. {topic.e_number ?? "—"}
+        <Link href="/">Forside</Link> / {topic.category}
+        {topic.e_number ? ` / ${topic.e_number}` : ""}
       </div>
 
       <div className="casehead">
-        <div className="docketno">SAK NR. {topic.e_number ?? "—"} — INNLEVERT 2026</div>
-        <div className="casetitle">Den norske stat mot {caseName}</div>
-        <div className="caseq">{topic.safety_rationale_short}</div>
+        <div className="docketno">
+          {topic.e_number ? `E-NUMMER ${topic.e_number} · ` : ""}
+          {topic.category.toUpperCase()}
+        </div>
+        <div className="casetitle">{topic.name}</div>
+        <div className="caseq">{topic.short_description}</div>
       </div>
 
       <div className="verdictwrap">
-        <VerdictStampLarge rating={topic.safety_rating} subtitle={adi ? `innenfor ADI ${adi}` : undefined} />
+        <RiskBadgeLarge rating={topic.safety_rating} subtitle={adi ? `ADI ${adi}` : undefined} />
+      </div>
+
+      {topic.main_takeaway && (
+        <div className="section">
+          <div className="takeaway">
+            <div className="takeaway-label">Kort oppsummert</div>
+            <p>{topic.main_takeaway}</p>
+          </div>
+        </div>
+      )}
+
+      <div className="section">
+        <div className="sectitle">Vurdering</div>
+        <p style={{ maxWidth: 760, fontSize: 15.5, lineHeight: 1.65 }}>
+          {topic.safety_rationale_short}
+        </p>
       </div>
 
       {breakdown.length > 0 && (
         <div className="section">
-          <div className="sectitle">Bevisføring: Nedbrytning i kroppen</div>
+          <div className="sectitle">Biologisk nedbrytning</div>
           <BreakdownSection components={breakdown} />
         </div>
       )}
 
       {breakdown.some((c) => c.natural_sources_comparison) && (
         <div className="section">
-          <div className="sectitle">Vitneforklaringer: Alternative kilder</div>
+          <div className="sectitle">Hvor finnes det ellers?</div>
           <Testimonies components={breakdown} />
         </div>
       )}
 
       {thresholds.length > 0 && (
         <div className="section">
-          <div className="sectitle">Bevis: Den kritiske grense</div>
+          <div className="sectitle">Hvor mye skal til?</div>
           <ThresholdCalculator thresholds={thresholds} />
         </div>
       )}
 
       {molecule && (
         <div className="section">
-          <div className="sectitle">Exhibit: Kjemisk struktur</div>
+          <div className="sectitle">Kjemisk struktur</div>
           <MoleculeViewer model={molecule} />
         </div>
       )}
 
       {references.length > 0 && (
         <div className="section">
-          <div className="sectitle">Rettskilder</div>
+          <div className="sectitle">Referanser</div>
           <ReferencesList references={references} />
         </div>
       )}
 
-      <div className="sig">— Rettens kjennelse, Estoff Tingrett</div>
-
-      <footer className="archive-footer">Estoff Rettsredaksjon © 2026</footer>
+      <footer className="archive-footer">
+        Estoff · faktabasert oversikt over mat og tilsetningsstoffer · 2026
+      </footer>
     </div>
   );
 }

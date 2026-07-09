@@ -1,24 +1,24 @@
 import type { SafetyRating } from "@/lib/types";
 
-const VERDICT: Record<SafetyRating, { label: string; cls: "g" | "y" | "r" }> = {
-  green: { label: "FRIFUNNET", cls: "g" },
-  yellow: { label: "VILKÅRSDOM", cls: "y" },
-  red: { label: "SKYLDIG*", cls: "r" },
+const RATING: Record<SafetyRating, { label: string; cls: "g" | "y" | "r" }> = {
+  green: { label: "TRYGT", cls: "g" },
+  yellow: { label: "MODERASJON", cls: "y" },
+  red: { label: "BEGRENS", cls: "r" },
 };
 
-export function VerdictStampSmall({ rating }: { rating: SafetyRating }) {
-  const v = VERDICT[rating];
+export function RiskBadgeSmall({ rating }: { rating: SafetyRating }) {
+  const v = RATING[rating];
   return <div className={`stamp-sm ${v.cls}`}>{v.label}</div>;
 }
 
-export function VerdictStampLarge({
+export function RiskBadgeLarge({
   rating,
   subtitle,
 }: {
   rating: SafetyRating;
   subtitle?: string | null;
 }) {
-  const v = VERDICT[rating];
+  const v = RATING[rating];
   return (
     <div className={`stamp-lg ${v.cls}`}>
       {v.label}

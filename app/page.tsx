@@ -10,15 +10,16 @@ export default async function Home() {
   return (
     <div className="flex-1 pb-20">
       <div className="topnav">
-        <span className="wordmark">ESTOFF — SAKSREGISTER</span>
-        <span className="archiveinfo">Arkiv nr. 2026-0714</span>
+        <span className="wordmark">ESTOFF — STOFFOVERSIKT</span>
+        <span className="archiveinfo">Kunnskap om mat og tilsetningsstoffer</span>
       </div>
 
       <SearchableGrid topics={topics} />
 
       <footer className="archive-footer">
-        * &quot;Skyldig&quot; betyr her: minimer inntaket / hold deg under grensen — ikke bevist
-        akutt giftig ved normalt inntak. Arkivert av Estoff Rettsredaksjon, 2026.
+        Fargekodene er en enkel pekepinn: <b>Trygt</b> = ingen påvist risiko ved normalt inntak ·{" "}
+        <b>Moderasjon</b> = greit i vanlige mengder, men noe å være bevisst på ·{" "}
+        <b>Begrens</b> = hold inntaket nede over tid. Estoff, 2026.
       </footer>
     </div>
   );

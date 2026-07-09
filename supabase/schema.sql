@@ -9,6 +9,7 @@ CREATE TABLE estoff.topics (
     e_number VARCHAR(50),
     category VARCHAR(100) NOT NULL,
     short_description TEXT NOT NULL,
+    main_takeaway TEXT,
     safety_rating VARCHAR(20) CHECK (safety_rating IN ('green', 'yellow', 'red')),
     safety_rationale_short TEXT NOT NULL,
     chemical_formula VARCHAR(100),

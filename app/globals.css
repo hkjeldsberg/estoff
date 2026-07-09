@@ -11,8 +11,22 @@
   --verdict-yellow: #8a6a1f;
   --verdict-red: #8a2c1f;
 
+  /* Horizontal page gutter — shrinks on small screens (see media queries). */
+  --gutter: 40px;
+
   --background: var(--paper);
   --foreground: var(--ink);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+@media (max-width: 380px) {
+  :root {
+    --gutter: 14px;
+  }
 }
 
 @theme inline {
@@ -60,7 +74,9 @@ a:hover {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 22px 40px;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 22px var(--gutter);
   border-bottom: 3px double var(--ink);
   background: var(--paper);
 }
@@ -83,7 +99,7 @@ a:hover {
 .tabs {
   display: flex;
   gap: 4px;
-  padding: 18px 40px 0;
+  padding: 18px var(--gutter) 0;
   flex-wrap: wrap;
 }
 .tab {
@@ -102,7 +118,7 @@ a:hover {
 
 /* ---------- Search ---------- */
 .searchwrap {
-  padding: 0 40px 24px;
+  padding: 0 var(--gutter) 24px;
   margin-top: -1px;
 }
 .searchbox {
@@ -129,14 +145,14 @@ a:hover {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 20px;
-  padding: 0 40px;
+  padding: 0 var(--gutter);
 }
 @media (max-width: 1000px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .grid {
     grid-template-columns: 1fr;
   }
@@ -222,12 +238,12 @@ a:hover {
 
 /* ---------- Case file page ---------- */
 .breadcrumb {
-  padding: 22px 40px 0;
+  padding: 22px var(--gutter) 0;
   font-size: 12px;
   opacity: 0.65;
 }
 .casehead {
-  padding: 12px 40px 0;
+  padding: 12px var(--gutter) 0;
 }
 .docketno {
   font-size: 12px;
@@ -236,7 +252,7 @@ a:hover {
 }
 .casetitle {
   font-family: var(--font-serif), serif;
-  font-size: 40px;
+  font-size: clamp(28px, 7vw, 40px);
   font-weight: 700;
   margin: 10px 0 14px;
   line-height: 1.15;
@@ -247,13 +263,13 @@ a:hover {
   opacity: 0.85;
 }
 .verdictwrap {
-  padding: 30px 40px 10px;
+  padding: 30px var(--gutter) 10px;
   display: flex;
   justify-content: center;
 }
 
 .section {
-  padding: 36px 40px 0;
+  padding: 36px var(--gutter) 0;
 }
 .sectitle {
   font-family: var(--font-serif), serif;
@@ -262,6 +278,29 @@ a:hover {
   border-bottom: 2px solid var(--ink);
   padding-bottom: 8px;
   margin-bottom: 20px;
+}
+
+/* ---------- Takeaway callout ---------- */
+.takeaway {
+  border: 1px solid var(--ink);
+  border-left: 6px solid var(--ink);
+  background: var(--paper-card);
+  padding: 20px 24px;
+}
+.takeaway-label {
+  font-family: var(--font-typewriter), monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-bottom: 8px;
+}
+.takeaway p {
+  font-family: var(--font-serif), serif;
+  font-size: 19px;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 780px;
 }
 
 /* ---------- Exhibits ---------- */
@@ -322,10 +361,15 @@ a:hover {
 }
 
 /* ---------- Ledger ---------- */
+.ledger-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .ledger {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  min-width: 440px;
 }
 .ledger th,
 .ledger td {
@@ -369,7 +413,7 @@ a:hover {
 }
 
 .sig {
-  padding: 40px 40px 0;
+  padding: 40px var(--gutter) 0;
   text-align: right;
   font-family: var(--font-serif), serif;
   font-style: italic;
@@ -377,10 +421,44 @@ a:hover {
 }
 
 footer.archive-footer {
-  padding: 40px;
+  padding: 40px var(--gutter);
   text-align: center;
   font-size: 11px;
   opacity: 0.55;
   border-top: 1px solid var(--ink);
   margin-top: 40px;
+}
+
+/* ---------- Small-screen refinements ---------- */
+@media (max-width: 640px) {
+  .topnav {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  .wordmark {
+    font-size: 18px;
+  }
+  .archiveinfo {
+    font-size: 11px;
+  }
+  .pagelink {
+    margin-left: 0;
+  }
+  .section {
+    padding-top: 28px;
+  }
+  .takeaway {
+    padding: 16px 18px;
+  }
+  .takeaway p {
+    font-size: 17px;
+  }
+  .stamp-lg {
+    width: 160px;
+    height: 160px;
+    font-size: 22px;
+  }
+  .ledger .big {
+    font-size: 22px;
+  }
 }

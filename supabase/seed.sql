@@ -1,125 +1,121 @@
--- estoff seed data: run after schema.sql
--- 4 topics for the first implementation pass: Aspartam, Frøoljer, Karragenan, LDL/HDL
+-- estoff seed data, part 1: run after schema.sql.
+-- Idempotent: each topic block deletes itself by slug (cascading to child
+-- rows) before re-inserting, so this file is safe to re-run.
+--
+-- If you created the topics table before main_takeaway existed, this ALTER
+-- adds the column to an existing database. Harmless on a fresh schema.
+ALTER TABLE estoff.topics ADD COLUMN IF NOT EXISTS main_takeaway TEXT;
 
 -- ============================================================
 -- 1. Aspartam (E951)
 -- ============================================================
+DELETE FROM estoff.topics WHERE slug = 'aspartam';
 INSERT INTO estoff.topics
-    (slug, name, e_number, category, short_description, safety_rating, safety_rationale_short, chemical_formula)
+    (slug, name, e_number, category, short_description, main_takeaway, safety_rating, safety_rationale_short, chemical_formula)
 VALUES (
     'aspartam',
     'Aspartam (E951)',
     'E951',
     'Søtning',
-    'Kunstig søtstoff, ca. 200 ganger søtere enn sukker. Brukt i lightbrus, sukkerfri tyggegummi og en rekke "light"-produkter.',
+    'Kunstig søtstoff, ca. 200 ganger søtere enn sukker. Brukes i lettbrus, sukkerfri tyggegummi og en rekke "light"-produkter.',
+    'Aspartam er blant de grundigst undersøkte tilsetningsstoffene som finnes, og brytes ned til tre stoffer kroppen håndterer hver dag uansett: to aminosyrer og en bitteliten mengde metanol. For å nå den akseptable daglige grensen (ADI) må en voksen drikke over ti bokser lettbrus daglig – år etter år. Det eneste reelle unntaket er personer med den arvelige sykdommen fenylketonuri (PKU), som må begrense fenylalanin.',
     'green',
-    'Godkjent av EFSA innenfor et akseptabelt daglig inntak (ADI) på 40 mg/kg kroppsvekt. Normalt forbruk, selv av storforbrukere av lightbrus, ligger langt under grensen.',
+    'EFSA gjennomgikk i 2013 all tilgjengelig forskning og satte et akseptabelt daglig inntak (ADI) på 40 mg/kg kroppsvekt. Vanlig forbruk – også hos storforbrukere av lettbrus – ligger langt under grensen. WHO/IARC klassifiserte i 2023 aspartam som «mulig kreftfremkallende» (gruppe 2B, samme kategori som aloe vera-ekstrakt), men beholdt samtidig ADI-verdien uendret, fordi bevisene for reell risiko ved normalt inntak er svake.',
     'C14H18N2O5'
 );
-
-INSERT INTO estoff.breakdown_components (topic_id, component_name, percentage_or_ratio, biological_role, natural_sources_comparison)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'aspartam'), 'Fenylalanin', 'ca. 50%', 'Essensiell aminosyre, byggestein i protein. Personer med den arvelige sykdommen fenylketonuri (PKU) må begrense inntaket.', 'Finnes naturlig i kjøtt, egg og melk, i langt større mengder enn det som frigjøres fra aspartam.'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'aspartam'), 'Aspartatsyre', 'ca. 40%', 'Ikke-essensiell aminosyre som inngår i normal proteinsyntese i kroppen.', 'Finnes naturlig i avokado og asparges.'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'aspartam'), 'Metanol', 'ca. 10%', 'Brytes videre ned til svært små mengder formaldehyd og maursyre, som kroppen normalt håndterer via samme enzymveier som ved alkoholinntak.', 'Finnes naturlig i frukt og grønnsaker. Et glass tomatjuice inneholder opptil 5 ganger mer metanol enn en tilsvarende mengde aspartamsøtet brus.');
-
-INSERT INTO estoff.harm_thresholds (topic_id, adi_value, norwegian_food_reference, amount_needed_value, amount_needed_unit, context_note)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'aspartam'), '40 mg/kg kroppsvekt', 'Bokser Pepsi Max (0,33 l) for en person på 70 kg', 14, 'bokser per dag', 'Tilsvarer rundt 4-5 liter Pepsi Max hver eneste dag, over tid, for å nå ADI.');
-
-INSERT INTO estoff.references (topic_id, title, authors, journal_or_organization, pub_year, url)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'aspartam'), 'Scientific Opinion on the re-evaluation of aspartame (E 951) as a food additive', 'EFSA ANS Panel', 'EFSA Journal', 2013, 'https://www.efsa.europa.eu/en/efsajournal/pub/3496'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'aspartam'), 'Søtstoffer', NULL, 'Mattilsynet', 2023, 'https://www.mattilsynet.no/mat-og-vann/tilsetningsstoffer-i-mat/sotstoffer');
+INSERT INTO estoff.breakdown_components (topic_id, component_name, percentage_or_ratio, biological_role, natural_sources_comparison) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='aspartam'), 'Fenylalanin', 'ca. 50 % av molekylet', 'Essensiell aminosyre og byggestein i protein. Kroppen bruker den til å bygge egne proteiner og signalstoffer. Personer med fenylketonuri (PKU) mangler enzymet som bryter den ned og må begrense inntaket – derfor advarselen på pakningen.', 'Finnes naturlig i kjøtt, egg, melk og ost, i langt større mengder enn det som frigjøres fra aspartam. Et glass melk gir mer fenylalanin enn en boks lettbrus.'),
+    ((SELECT id FROM estoff.topics WHERE slug='aspartam'), 'Aspartatsyre', 'ca. 40 % av molekylet', 'Ikke-essensiell aminosyre som inngår i normal proteinomsetning og i kroppens energistoffskifte.', 'Finnes naturlig i avokado, asparges og de fleste proteinrike matvarer.'),
+    ((SELECT id FROM estoff.topics WHERE slug='aspartam'), 'Metanol', 'ca. 10 % av molekylet', 'Brytes videre ned til små mengder formaldehyd og maursyre, som kroppen håndterer via de samme enzymveiene den bruker på metanol fra frukt og grønnsaker. Mengdene fra aspartam er svært små.', 'Finnes naturlig i frukt og grønnsaker. Et glass tomatjuice inneholder opptil fem ganger mer metanol enn en tilsvarende mengde aspartamsøtet brus.');
+INSERT INTO estoff.harm_thresholds (topic_id, adi_value, norwegian_food_reference, amount_needed_value, amount_needed_unit, context_note) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='aspartam'), '40 mg/kg kroppsvekt', 'Bokser Pepsi Max (0,33 l) for en person på 70 kg', 14, 'bokser per dag', 'Tilsvarer rundt 4–5 liter lettbrus hver eneste dag over tid for å nå ADI. De fleste ligger langt under.');
+INSERT INTO estoff.references (topic_id, title, authors, journal_or_organization, pub_year, url) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='aspartam'), 'Scientific Opinion on the re-evaluation of aspartame (E 951) as a food additive', 'EFSA ANS Panel', 'EFSA Journal', 2013, 'https://www.efsa.europa.eu/en/efsajournal/pub/3496'),
+    ((SELECT id FROM estoff.topics WHERE slug='aspartam'), 'Aspartame hazard and risk assessment', 'IARC / JECFA', 'WHO', 2023, 'https://www.who.int/news/item/14-07-2023-aspartame-hazard-and-risk-assessment-results-released'),
+    ((SELECT id FROM estoff.topics WHERE slug='aspartam'), 'Aspartame: A Safety Evaluation Based on Current Use Levels, Regulations, and Toxicological Data', 'Magnuson BA, et al.', 'Critical Reviews in Toxicology', 2007, 'https://doi.org/10.1080/10408440701516184'),
+    ((SELECT id FROM estoff.topics WHERE slug='aspartam'), 'Søtstoffer i mat og drikke', NULL, 'Mattilsynet', 2023, 'https://www.mattilsynet.no/mat-og-vann/tilsetningsstoffer-i-mat/sotstoffer');
 
 -- ============================================================
 -- 2. Frøoljer
 -- ============================================================
+DELETE FROM estoff.topics WHERE slug = 'froeoljer';
 INSERT INTO estoff.topics
-    (slug, name, e_number, category, short_description, safety_rating, safety_rationale_short, chemical_formula)
+    (slug, name, e_number, category, short_description, main_takeaway, safety_rating, safety_rationale_short, chemical_formula)
 VALUES (
     'froeoljer',
     'Frøoljer (solsikke-, mais- og soyaolje)',
     NULL,
     'Fett & Oljer',
-    'Planteoljer med høyt innhold av det flerumettede omega-6-fettet linolsyre. Mye brukt i prosessert mat, sauser og til steking/frityr.',
+    'Planteoljer med høyt innhold av det flerumettede omega-6-fettet linolsyre. Mye brukt i prosessert mat, sauser og til steking og frityr.',
+    'Frøoljer er ikke «gift», slik enkelte hevder på nett. Store gjennomganger viser at det å bytte mettet fett med flerumettet fett fra planteoljer henger sammen med lavere LDL-kolesterol og mindre hjerte- og karsykdom. De rimelige forbeholdene handler om to ting: at olje som varmes opp gjentatte ganger (typisk frityr) danner uønskede oksidasjonsprodukter, og at et moderne kosthold ofte har mye omega-6 og lite omega-3. Bruk oljen normalt, ikke gjenbruk frityrfett i det uendelige, og få nok omega-3 fra fet fisk.',
     'yellow',
-    'Trygt i normale mengder som del av et variert kosthold. Bekymringen gjelder gjentatt oppvarming til høy temperatur og en kost med skjevt forhold mellom omega-6 og omega-3, ikke frøolje i seg selv.',
+    'Trygt i normale mengder som del av et variert kosthold, og helsemyndighetene anbefaler å erstatte mettet fett med umettet. Føre-var-flagget gjelder gjentatt oppvarming til høy temperatur og et skjevt forhold mellom omega-6 og omega-3 – ikke frøolje i seg selv. Påstanden om at frøoljer er en hovedårsak til livsstilssykdom er ikke støttet av oppsummert forskning.',
     'C18H32O2'
 );
-
-INSERT INTO estoff.breakdown_components (topic_id, component_name, percentage_or_ratio, biological_role, natural_sources_comparison)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'froeoljer'), 'Linolsyre (omega-6)', 'ca. 50-60% av fettsyrene', 'Flerumettet fettsyre som inngår i cellemembraner og signalstoffer, men som lettere oksideres ved oppvarming enn mettet og enumettet fett.', 'Finnes naturlig i nøtter, frø og fjærfe.'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'froeoljer'), 'Oljesyre (omega-9)', 'ca. 20-30%', 'Enumettet fettsyre som er mer stabil ved oppvarming enn flerumettet fett.', 'Finnes naturlig i olivenolje og avokado.'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'froeoljer'), 'Oksideringsprodukter (aldehyder)', 'øker med gjentatt oppvarming', 'Dannes når flerumettet fett varmes gjentatte ganger til høy temperatur. Mistenkes å virke betennelsesfremmende i store mengder.', 'Dannes tilsvarende i all flerumettet olje som gjenbrukes til frityrsteking, uavhengig av kilde.');
-
-INSERT INTO estoff.harm_thresholds (topic_id, adi_value, norwegian_food_reference, amount_needed_value, amount_needed_unit, context_note)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'froeoljer'), 'Ingen fastsatt ADI; anbefalt omega-6:omega-3-forhold under ca. 4:1', 'Liter solsikkeolje gjenbrukt til frityrsteking', 1, 'liter gjenbrukt gjentatte ganger', 'Det er gjentatt oppvarming av samme olje over tid, kombinert med lavt omega-3-inntak, som er bekymringen, ikke mengden i én enkelt matrett.');
-
-INSERT INTO estoff.references (topic_id, title, authors, journal_or_organization, pub_year, url)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'froeoljer'), 'Scientific Opinion on Dietary Reference Values for fats', 'EFSA NDA Panel', 'EFSA Journal', 2010, 'https://www.efsa.europa.eu/en/efsajournal/pub/1461'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'froeoljer'), 'Dietary Fats and Cardiovascular Disease: A Presidential Advisory From the American Heart Association', 'Sacks FM, et al.', 'Circulation', 2017, 'https://doi.org/10.1161/CIR.0000000000000510');
+INSERT INTO estoff.breakdown_components (topic_id, component_name, percentage_or_ratio, biological_role, natural_sources_comparison) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='froeoljer'), 'Linolsyre (omega-6)', 'ca. 50–60 % av fettsyrene', 'Livsnødvendig flerumettet fettsyre som inngår i cellemembraner og i produksjonen av signalstoffer. Oksideres lettere ved oppvarming enn mettet og enumettet fett.', 'Finnes naturlig i nøtter, frø, fjærfe og egg.'),
+    ((SELECT id FROM estoff.topics WHERE slug='froeoljer'), 'Oljesyre (omega-9)', 'ca. 20–30 %', 'Enumettet fettsyre som er mer stabil ved oppvarming enn flerumettet fett og regnes som gunstig for hjerte- og karhelse.', 'Finnes naturlig i olivenolje, rapsolje og avokado.'),
+    ((SELECT id FROM estoff.topics WHERE slug='froeoljer'), 'Oksidasjonsprodukter (aldehyder)', 'øker med gjentatt oppvarming', 'Dannes når flerumettet fett varmes gjentatte ganger til høy temperatur. Mistenkes å virke betennelsesfremmende i store mengder, og er hovedgrunnen til at frityrolje ikke bør gjenbrukes mange ganger.', 'Dannes tilsvarende i all flerumettet olje som gjenbrukes til frityr, uavhengig av kilde.');
+INSERT INTO estoff.harm_thresholds (topic_id, adi_value, norwegian_food_reference, amount_needed_value, amount_needed_unit, context_note) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='froeoljer'), 'Ingen fastsatt ADI; anbefalt omega-6:omega-3-forhold under ca. 4:1', 'Liter solsikkeolje gjenbrukt til frityr gang på gang', 1, 'liter gjenbrukt gjentatte ganger', 'Bekymringen er gjentatt oppvarming av samme olje over tid kombinert med lavt omega-3-inntak, ikke mengden i én enkelt matrett.');
+INSERT INTO estoff.references (topic_id, title, authors, journal_or_organization, pub_year, url) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='froeoljer'), 'Dietary Fats and Cardiovascular Disease: A Presidential Advisory From the American Heart Association', 'Sacks FM, et al.', 'Circulation', 2017, 'https://doi.org/10.1161/CIR.0000000000000510'),
+    ((SELECT id FROM estoff.topics WHERE slug='froeoljer'), 'Omega-6 fatty acids for the primary and secondary prevention of cardiovascular disease', 'Hooper L, et al.', 'Cochrane Database of Systematic Reviews', 2018, 'https://doi.org/10.1002/14651858.CD011094.pub4'),
+    ((SELECT id FROM estoff.topics WHERE slug='froeoljer'), 'Scientific Opinion on Dietary Reference Values for fats', 'EFSA NDA Panel', 'EFSA Journal', 2010, 'https://www.efsa.europa.eu/en/efsajournal/pub/1461'),
+    ((SELECT id FROM estoff.topics WHERE slug='froeoljer'), 'Kostråd om fett', NULL, 'Helsedirektoratet', 2016, 'https://www.helsedirektoratet.no/faglige-rad/kostradene-og-naeringsstoffer');
 
 -- ============================================================
 -- 3. Karragenan (E407)
 -- ============================================================
+DELETE FROM estoff.topics WHERE slug = 'karragenan';
 INSERT INTO estoff.topics
-    (slug, name, e_number, category, short_description, safety_rating, safety_rationale_short, chemical_formula)
+    (slug, name, e_number, category, short_description, main_takeaway, safety_rating, safety_rationale_short, chemical_formula)
 VALUES (
     'karragenan',
     'Karragenan (E407)',
     'E407',
     'Konservering & Tekstur',
-    'Et polysakkarid utvunnet fra rødalger, brukt som fortykningsmiddel i sjokomelk, plantebaserte melkeerstatninger og probiotisk yoghurt.',
+    'Et polysakkarid utvunnet fra rødalger, brukt som fortyknings- og geleringsmiddel i sjokomelk, plantebaserte melkeerstatninger og enkelte yoghurter.',
+    'Karragenan av matkvalitet passerer stort sett ufordøyd gjennom tarmen og er godkjent som trygt av EFSA. Mye av uroen stammer fra forsøk med «poligeenan» – en sterkt nedbrutt, kjemisk behandlet variant som ikke er den samme som brukes i mat. Signalet som er verdt å ta på alvor, er at enkelte med sensitiv tarm eller inflammatorisk tarmsykdom (IBD) rapporterer at de reagerer. For dem er det fornuftig å begrense inntaket; for de fleste andre er dette et lite problem.',
     'yellow',
-    'Godkjent av EFSA som trygt ved normal bruk, men enkelte dyre- og cellestudier antyder at nedbrutt karragenan kan irritere tarmslimhinnen. Personer med sensitiv tarm eller IBD anbefales ofte å begrense inntaket.',
+    'Godkjent av EFSA som trygt ved normal bruk, men enkelte dyre- og cellestudier antyder at nedbrutt karragenan kan irritere tarmslimhinnen. EFSA påpekte i 2018 kunnskapshull om mengden lavmolekylært karragenan i mat. Personer med sensitiv tarm eller IBD anbefales ofte å begrense inntaket, mens det for befolkningen ellers ikke er påvist helseskade ved vanlig bruk.',
     '(C12H18O16S2)n'
 );
-
-INSERT INTO estoff.breakdown_components (topic_id, component_name, percentage_or_ratio, biological_role, natural_sources_comparison)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'karragenan'), 'Kappa-/iota-karragenan (høymolekylært)', 'hovedformen i mat', 'Passerer stort sett ufordøyd gjennom tarmen og fungerer som kostfiber.', 'Finnes ikke naturlig i annen mat; utvinnes kun fra rødalger som Chondrus crispus.'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'karragenan'), 'Poligeenan (nedbrutt karragenan)', 'dannes kun ved sterk syre/varme', 'Mistenkes i dyre- og cellestudier for å kunne utløse en betennelsesreaksjon i tarmslimhinnen. Dette er ikke samme molekyl som tilsettes i mat.', 'Dannes ikke i vesentlig grad ved normal fordøyelse av karragenan av matkvalitet.'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'karragenan'), 'Galaktose og sulfaterte sukkerenheter', 'byggesteiner i kjeden', 'De grunnleggende sukkerenhetene molekylet er bygget opp av.', 'Finnes i andre alger og enkelte planteslimstoffer.');
-
-INSERT INTO estoff.harm_thresholds (topic_id, adi_value, norwegian_food_reference, amount_needed_value, amount_needed_unit, context_note)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'karragenan'), 'Ikke tallfestet av JECFA/EFSA; reguleres etter god produksjonspraksis', 'Liter sjokomelk eller probiotisk yoghurt', 3, 'liter per dag over lang tid', 'Debatten handler mer om individuell følsomhet enn total mengde: personer med IBD eller sensitiv tarm rådes ofte til å unngå karragenan uavhengig av dose.');
-
-INSERT INTO estoff.references (topic_id, title, authors, journal_or_organization, pub_year, url)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'karragenan'), 'Re-evaluation of carrageenan (E 407) and processed Eucheuma seaweed (E 407a) as food additives', 'EFSA ANS Panel', 'EFSA Journal', 2018, 'https://www.efsa.europa.eu/en/efsajournal/pub/5238'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'karragenan'), 'Carrageenan diet limits microbial richness and diversity and increases inflammation in mice', 'Tobacman JK, et al.', 'PharmaNutrition', 2016, 'https://doi.org/10.1016/j.phanu.2016.02.003');
+INSERT INTO estoff.breakdown_components (topic_id, component_name, percentage_or_ratio, biological_role, natural_sources_comparison) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='karragenan'), 'Kappa-/iota-karragenan (høymolekylært)', 'hovedformen i mat', 'Store, tunge molekyler som stort sett passerer ufordøyd gjennom tarmen og virker som en form for kostfiber. Det er denne formen som er godkjent til bruk i mat.', 'Finnes ikke i annen vanlig mat; utvinnes fra rødalger som krusflik (Chondrus crispus).'),
+    ((SELECT id FROM estoff.topics WHERE slug='karragenan'), 'Poligeenan (nedbrutt karragenan)', 'dannes kun ved sterk syre og varme i industri', 'Mye mindre molekyler som i dyre- og cellestudier er knyttet til betennelse i tarmslimhinnen. Dette er ikke stoffet som tilsettes maten, men brukes ofte feilaktig som «bevis» mot karragenan.', 'Dannes ikke i vesentlig grad ved normal fordøyelse av karragenan av matkvalitet.'),
+    ((SELECT id FROM estoff.topics WHERE slug='karragenan'), 'Galaktose og sulfaterte sukkerenheter', 'byggesteiner i kjeden', 'De grunnleggende sukkerenhetene molekylet er bygget opp av. Sulfatgruppene gir karragenan dens gelerende egenskaper.', 'Galaktose finnes blant annet i melkesukker (laktose); sulfaterte sukkerarter finnes i andre alger og planteslim.');
+INSERT INTO estoff.harm_thresholds (topic_id, adi_value, norwegian_food_reference, amount_needed_value, amount_needed_unit, context_note) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='karragenan'), 'Ikke tallfestet av JECFA/EFSA; reguleres etter god produksjonspraksis', 'Liter sjokomelk eller plantedrikk per dag over lang tid', 3, 'liter per dag over lang tid', 'Spørsmålet handler mer om individuell følsomhet enn om en fast dose: personer med IBD eller sensitiv tarm rådes ofte til å unngå karragenan uansett mengde.');
+INSERT INTO estoff.references (topic_id, title, authors, journal_or_organization, pub_year, url) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='karragenan'), 'Re-evaluation of carrageenan (E 407) and processed Eucheuma seaweed (E 407a) as food additives', 'EFSA ANS Panel', 'EFSA Journal', 2018, 'https://www.efsa.europa.eu/en/efsajournal/pub/5238'),
+    ((SELECT id FROM estoff.topics WHERE slug='karragenan'), 'Review of harmful gastrointestinal effects of carrageenan in animal experiments', 'Tobacman JK', 'Environmental Health Perspectives', 2001, 'https://doi.org/10.1289/ehp.01109983'),
+    ((SELECT id FROM estoff.topics WHERE slug='karragenan'), 'Food additive carrageenan: Part I & II — safety assessment', 'Weiner ML', 'Critical Reviews in Toxicology', 2014, 'https://doi.org/10.3109/10408444.2013.861798');
 
 -- ============================================================
 -- 4. LDL og HDL (kolesteroltransport)
 -- ============================================================
+DELETE FROM estoff.topics WHERE slug = 'ldl-hdl-kolesterol';
 INSERT INTO estoff.topics
-    (slug, name, e_number, category, short_description, safety_rating, safety_rationale_short, chemical_formula)
+    (slug, name, e_number, category, short_description, main_takeaway, safety_rating, safety_rationale_short, chemical_formula)
 VALUES (
     'ldl-hdl-kolesterol',
     'LDL og HDL: to retninger i blodet',
     NULL,
     'Fett & Oljer',
     'LDL og HDL er ikke to typer kolesterol, men to transportpartikler som frakter det samme kolesterolet i motsatt retning i blodet.',
+    'Vi spiser verken LDL eller HDL – kroppen bygger dem selv. Maten styrer først og fremst hvor mye LDL leveren produserer og hvor raskt den ryddes ut. Det som flytter LDL mest er å bytte mettet fett med umettet og å spise løselig fiber; kostkolesterol (som egg) betyr mindre enn man lenge trodde. Vedvarende høyt LDL over år er en reell risikofaktor for åreforkalkning, så dette er et emne der «moderasjon og bevissthet» er på sin plass – men uten den panikken enkeltmatvarer ofte får.',
     'yellow',
-    'Vedvarende høyt LDL over tid øker risiko for åreforkalkning, men kostkolesterol påvirker blodverdiene mindre enn fettkvalitet og fiberinntak gjør. Familiær hyperkolesterolemi og annen arvelig risiko bør følges opp av lege.',
+    'Vedvarende høyt LDL over tid øker risikoen for åreforkalkning og hjerte- og karsykdom, men kostkolesterol påvirker blodverdiene mindre enn fettkvalitet og fiberinntak gjør. Arvelige tilstander som familiær hyperkolesterolemi krever oppfølging hos lege. For folk flest handler det om kostmønster over tid, ikke om enkeltmatvarer.',
     NULL
 );
-
-INSERT INTO estoff.breakdown_components (topic_id, component_name, percentage_or_ratio, biological_role, natural_sources_comparison)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'ldl-hdl-kolesterol'), 'LDL — forlengs transport', 'lever → vev', 'Frakter kolesterol fra leveren ut til cellene. Ved overskudd kan LDL trenge inn i og oksideres i åreveggen, der det starter plakkdannelse og åreforkalkning.', 'Bygges av kroppen selv via VLDL → IDL → LDL. Ingen matvare inneholder LDL-partikler direkte.'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'ldl-hdl-kolesterol'), 'HDL — omvendt transport', 'vev → lever', 'Samler overskuddskolesterol fra celler og åreveggen og frakter det tilbake til leveren, som skiller det ut som gallesyrer i tarmen.', 'Bygges av lever og tarm som et apoA-1-skall. Ingen matvare inneholder HDL-partikler direkte.');
-
-INSERT INTO estoff.harm_thresholds (topic_id, adi_value, norwegian_food_reference, amount_needed_value, amount_needed_unit, context_note)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'ldl-hdl-kolesterol'), NULL, 'Gram løselig kostfiber (havre, bønner, linser) per dag', 7.5, 'gram per dag', 'Dette er ikke en toksisitetsgrense, men en anbefalt mengde: rundt 5-10 g løselig fiber daglig gir en målbar LDL-senkende effekt ved å binde gallesyrer i tarmen.');
-
-INSERT INTO estoff.references (topic_id, title, authors, journal_or_organization, pub_year, url)
-VALUES
-    ((SELECT id FROM estoff.topics WHERE slug = 'ldl-hdl-kolesterol'), '2019 ESC/EAS Guidelines for the management of dyslipidaemias', 'Mach F, et al.', 'European Heart Journal', 2020, 'https://doi.org/10.1093/eurheartj/ehz455'),
-    ((SELECT id FROM estoff.topics WHERE slug = 'ldl-hdl-kolesterol'), 'Dietary Fats and Cardiovascular Disease: A Presidential Advisory From the American Heart Association', 'Sacks FM, et al.', 'Circulation', 2017, 'https://doi.org/10.1161/CIR.0000000000000510');
+INSERT INTO estoff.breakdown_components (topic_id, component_name, percentage_or_ratio, biological_role, natural_sources_comparison) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='ldl-hdl-kolesterol'), 'LDL — forlengs transport', 'lever → vev', 'Frakter kolesterol fra leveren ut til cellene. Ved overskudd kan LDL trenge inn i og oksideres i åreveggen, der det starter plakkdannelse og åreforkalkning. Derav «det farlige».', 'Bygges av kroppen selv via VLDL → IDL → LDL. Ingen matvare inneholder LDL-partikler direkte.'),
+    ((SELECT id FROM estoff.topics WHERE slug='ldl-hdl-kolesterol'), 'HDL — omvendt transport', 'vev → lever', 'Samler overskuddskolesterol fra celler og åreveggen og frakter det tilbake til leveren, som skiller det ut som gallesyrer i tarmen. Derav «det gunstige».', 'Bygges av lever og tarm som et apoA-1-skall. Ingen matvare inneholder HDL-partikler direkte.');
+INSERT INTO estoff.harm_thresholds (topic_id, adi_value, norwegian_food_reference, amount_needed_value, amount_needed_unit, context_note) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='ldl-hdl-kolesterol'), NULL, 'Gram løselig kostfiber (havre, bønner, linser) per dag', 7, 'gram per dag', 'Dette er ikke en giftgrense, men en anbefalt mengde: rundt 5–10 g løselig fiber daglig gir en målbar LDL-senkende effekt ved å binde gallesyrer i tarmen.');
+INSERT INTO estoff.references (topic_id, title, authors, journal_or_organization, pub_year, url) VALUES
+    ((SELECT id FROM estoff.topics WHERE slug='ldl-hdl-kolesterol'), '2019 ESC/EAS Guidelines for the management of dyslipidaemias', 'Mach F, et al.', 'European Heart Journal', 2020, 'https://doi.org/10.1093/eurheartj/ehz455'),
+    ((SELECT id FROM estoff.topics WHERE slug='ldl-hdl-kolesterol'), 'Dietary Fats and Cardiovascular Disease: A Presidential Advisory From the American Heart Association', 'Sacks FM, et al.', 'Circulation', 2017, 'https://doi.org/10.1161/CIR.0000000000000510'),
+    ((SELECT id FROM estoff.topics WHERE slug='ldl-hdl-kolesterol'), 'Kolesterol', NULL, 'Store medisinske leksikon (sml.snl.no)', 2023, 'https://sml.snl.no/kolesterol'),
+    ((SELECT id FROM estoff.topics WHERE slug='ldl-hdl-kolesterol'), 'Kostråd for å fremme folkehelsen og forebygge kroniske sykdommer', NULL, 'Helsedirektoratet', 2011, 'https://www.helsedirektoratet.no');

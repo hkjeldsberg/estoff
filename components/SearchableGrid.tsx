@@ -30,7 +30,7 @@ export function SearchableGrid({ topics }: { topics: Topic[] }) {
     <div>
       <div className="tabs">
         <div className={`tab ${category === null ? "active" : ""}`} onClick={() => setCategory(null)}>
-          Alle saker
+          Alle emner
         </div>
         {categories.map((c) => (
           <div
@@ -49,7 +49,7 @@ export function SearchableGrid({ topics }: { topics: Topic[] }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Søk sak, stoff eller E-nummer …"
+            placeholder="Søk stoff, emne eller E-nummer …"
           />
           <span>⌕</span>
         </div>
@@ -57,7 +57,7 @@ export function SearchableGrid({ topics }: { topics: Topic[] }) {
 
       {filtered.length === 0 ? (
         <p style={{ padding: "0 40px", fontSize: 14, opacity: 0.7 }}>
-          Ingen saker matcher søket ditt.
+          Ingen treff på søket ditt.
         </p>
       ) : (
         <div className="grid">

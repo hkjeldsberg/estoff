@@ -5,7 +5,8 @@ export function ThresholdCalculator({ thresholds }: { thresholds: HarmThreshold[
 
   return (
     <div className="flex flex-col gap-4">
-      <table className="ledger">
+      <div className="ledger-wrap">
+        <table className="ledger">
         <tbody>
           <tr>
             <th>ADI</th>
@@ -22,7 +23,8 @@ export function ThresholdCalculator({ thresholds }: { thresholds: HarmThreshold[
             </tr>
           ))}
         </tbody>
-      </table>
+        </table>
+      </div>
       {thresholds
         .filter((t) => t.context_note)
         .map((t) => (
